@@ -312,11 +312,13 @@ def compute(entries, now):
     spans = [(_span(e), e) for e in entries]
     duty_entries = sorted([e for (s, en), e in spans if s <= now < en], key=lambda e: e["hour"])
     duty = [(e["name"], "%d+%d" % (e["hour"], e["dur"])) for e in duty_entries]
-    future = [s for (s, _), _e in spans if s > now]
+    # Semua upcoming shift hari ini (sampai midnight besok)
+    end_of_today = dt.datetime.combine(now.date() + dt.timedelta(days=1), dt.time.min)
     nxt = []
-    if future:
-        first = min(future)
-        label = first.strftime("%H:%M") if first.date() == now.date() \
-            else "%s %s" % (HARI[first.weekday()], first.strftime("%H:%M"))
-        nxt = [(e["name"], label) for (s, _), e in sorted(spans, key=lambda x: x[1]["hour"]) if s == first]
+    for (s, _), e in spans:
+        if s > now and s < end_of_today:
+            label = s.strftime("%H:%M")
+            nxt.append((e["name"], label))
+    # Urutkan berdasarkan jam
+    nxt.sort(key=lambda x: dt.datetime.combine(now.date(), dt.time.fromisoformat(x[1])))
     return duty, nxt

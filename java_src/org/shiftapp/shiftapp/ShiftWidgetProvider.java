@@ -189,21 +189,15 @@ public class ShiftWidgetProvider extends AppWidgetProvider {
             }
         }
 
-        long nextStart = Long.MAX_VALUE;
-        for (Entry e : entries) {
-            if (e.start > now && e.start < nextStart) {
-                nextStart = e.start;
-            }
-        }
+        // Hitung batas akhir hari ini (midnight besok)
+        long dayStart = now - (now % 86400000L);
+        long endOfToday = dayStart + 86400000L;
 
         List<String[]> next = new ArrayList<String[]>();
-        if (nextStart != Long.MAX_VALUE) {
-            // Bagian next cukup jam saja, tanpa hari dan tanggal
-            String label = fmt("HH:mm", nextStart);
-            for (Entry e : entries) {
-                if (e.start == nextStart) {
-                    next.add(new String[]{e.name, label});
-                }
+        for (Entry e : entries) {
+            if (e.start > now && e.start < endOfToday) {
+                String label = fmt("HH:mm", e.start);
+                next.add(new String[]{e.name, label});
             }
         }
 
