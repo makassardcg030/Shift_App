@@ -1,0 +1,3 @@
+- selalu gunakan bahasa Indonesia
+- setiap ada perubahan, update juga version pada buildozer.spec
+- jangan bertele-tele, langsung pada intinya.
